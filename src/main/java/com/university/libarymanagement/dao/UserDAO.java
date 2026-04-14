@@ -1,0 +1,32 @@
+package com.university.libarymanagement.dao;
+
+import com.university.libarymanagement.config.DBContext;
+import com.university.libarymanagement.model.User;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+
+public class UserDAO {
+    public User checkUser(String username, String password) {
+        DBContext dbContext = new DBContext();
+        String sql = "SELECT * FROM users WHERE username = ? AND password = ?";
+        try(Connection connection = dbContext.getConnection();
+            PreparedStatement ps = connection.prepareStatement(sql);){
+            ps.setString(1,username);
+            ps.setString(2,password);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                User user = new User();
+                user.setId(rs.getInt("id"));
+                user.setUsername(rs.getString("username"));
+                user.setPassword(rs.getString("password"));
+                user.setRole(rs.getInt("role")); // 3. Dùng getInt thay vì getString
+                return user;
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+        }
+        return null;
+    }
+}
